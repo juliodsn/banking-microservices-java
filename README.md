@@ -1,65 +1,51 @@
-# 🚀 Desafio: Conectando Microserviços para o Banco JAVER 🚀  
+# 🏦 Banking Microservices — Java
 
-Bem-vindo ao repositório do desafio de programação! Este projeto consiste na criação de dois microsserviços utilizando Spring Boot, com foco em explorar o ecossistema RESTful e a interconexão entre aplicações com Feign Client. O objetivo é construir um sistema para **Cadastro de Clientes do Banco JAVER**!
+![Java](https://img.shields.io/badge/Java_17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white) ![Spring](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white) ![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
 
-## 🛠️ Objetivo  
+A Java 17 / Spring Boot learning project demonstrating customer-management microservices, REST communication, validation and a simple credit-score rule.
 
-Criar duas aplicações Spring Boot:  
-1. **Aplicação Cliente**:  
-   - Expor endpoints CRUD (Create, Read, Update, Delete) para gerenciamento de clientes.  
-   - Realizar requisições REST para a **Aplicação Servidora**.  
-   - Implementar um endpoint adicional para calcular o **Score de Crédito** baseado no saldo da conta corrente (`saldo_cc`).  
+## 🏗️ Architecture
 
-2. **Aplicação Servidora**:  
-   - Implementar operações CRUD para gerenciamento de clientes em uma base de dados H2 local.  
+```mermaid
+flowchart LR
+    A[API consumer] --> B[Request service]
+    B -->|OpenFeign| C[Customer CRUD service]
+    C --> D[(Relational database)]
+```
 
-Ambas as aplicações devem ser **totalmente testadas**, garantindo robustez e confiabilidade.  
+## 📂 Modules
 
----
+- `api-crud/` — controllers, DTOs, JPA entities, repositories, service layer, exception handling and integration tests.
+- `requisicao/` — request-facing controllers, Feign proxy, score utility, DTOs and integration tests.
 
-## 📝 Informações do Cliente  
+Both modules have Maven wrappers. Dependencies include Spring Web, Spring Data JPA, validation, OpenAPI tooling, and H2/MySQL drivers.
 
-Cada cliente será representado pelas seguintes propriedades:  
-- **nome**: Nome completo do cliente.  
-- **telefone**: Número de telefone do cliente.  
-- **correntista**: Indica se o cliente é correntista (booleano).  
-- **score_credito**: Pontuação de crédito do cliente (calculado).  
-- **saldo_cc**: Saldo da conta corrente do cliente.  
+## 🔌 API overview
 
----
+- Customer CRUD on the request-facing service under `/api/v1/conta/clientes`.
+- Customer CRUD on the persistence service under `/api/v1/clientes`.
+- A credit-score endpoint on the request-facing service.
 
-## 📂 Estrutura do Repositório  
+Refer to the controller classes and OpenAPI configuration for the precise request/response contracts.
 
-O repositório contém as pastas para cada aplicação:  
+## 🚀 Local development
 
-- `api_crud`: Código e testes para a **Aplicação Cliente**.  
-- `api_requisicao`: Código e testes para a **Aplicação Servidora**.  
+Install Java 17. Review the datasource and service configuration in each module's `src/main/resources/application.properties` before starting.
 
----
+From each module directory, use the Maven wrapper:
 
-## ⚙️ Endpoints  
+```bash
+./mvnw spring-boot:run
+./mvnw test
+```
 
-### 1. Aplicação Cliente  
-**Base URL**: `/api/v1/conta/clientes`  
+On Windows use `mvnw.cmd`. Start the persistence service before the request-facing service. A fresh-environment run has not yet been validated.
 
-| Método  | Rota                | Descrição                                  |  
-|---------|---------------------|--------------------------------------------|  
-| POST    | `/`                 | Criar um novo cliente.                     |  
-| GET     | `/`                 | Listar todos os clientes.                  |  
-| GET     | `/{id}`             | Buscar cliente por ID.                     |  
-| PUT     | `/{id}`             | Atualizar informações do cliente por ID.   |  
-| DELETE  | `/{id}`             | Remover cliente por ID.                    |  
-| GET     | `/score/{id}`       | Calcular o Score de Crédito do cliente.    |  
+## 🛣️ Roadmap
 
-### 2. Aplicação Servidora  
-**Base URL**: `/api/v1/clientes`  
+- [ ] Externalize configuration and review dependency compatibility.
+- [ ] Standardize API contracts and integration-test fixtures.
+- [ ] Add containerized local infrastructure and CI.
+- [ ] Explore database change events for downstream financial analytics.
 
-| Método  | Rota                | Descrição                                  |  
-|---------|---------------------|--------------------------------------------|  
-| POST    | `/`                 | Criar um novo cliente no banco.            |  
-| GET     | `/`                 | Listar todos os clientes do banco.         |  
-| GET     | `/{id}`             | Buscar cliente no banco por ID.            |  
-| PUT     | `/{id}`             | Atualizar informações do cliente no banco. |  
-| DELETE  | `/{id}`             | Remover cliente do banco por ID.           |  
-
----
+Educational project; the score rule is not a production credit-risk model.
